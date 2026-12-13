@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LCC Worship Team Chords</title>
+<meta name="claude:search" content="Offline chord library with transpose. Chord library for the LCC Worship Team. Save pictures of song chords, pick songs from the library for the Saturday Prayer Works and Sunday Cell Celebration lists, search by title, rename songs. Worship band stage poster background.">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1a1229"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#1a1229;--fg:#fff8ec;--box:#1b1235e6;--line:#a8845a;--accent:#ffd58a;--on:#2a1a05;color-scheme:dark;box-sizing:border-box;padding:0 0 env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,sans-serif}
+.hero{width:100%;max-width:640px;margin:0 auto;aspect-ratio:720/633;background:url(poster-top.jpg) center/cover;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);padding-top:env(safe-area-inset-top,0px)}
+main{max-width:34rem;margin:-6vw auto 0;padding:0 16px 16px}
+h2{font-size:1.1rem;margin:24px 0 4px}
+input,button{font:inherit;width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid var(--line);background:var(--box);color:var(--fg)}
+.row{display:flex;gap:8px}.row button{flex:1;padding:10px 4px;font-size:.9rem;line-height:1.2}
+button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+.go{background:var(--accent);color:var(--on);border:0;font-weight:700}
+#find{margin-top:12px}
+#msg{min-height:1.5em}
+#pics img{max-width:100%;display:block;margin-top:8px}
+textarea{font:14px/1.35 ui-monospace,Menlo,Consolas,monospace;width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid var(--line);background:var(--box);color:var(--fg);white-space:pre}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.grid button{margin:0;padding:8px 0}
+#chart{margin:8px 0 0;padding:10px;overflow-x:auto;white-space:pre;font:14px/1.35 ui-monospace,Menlo,Consolas,monospace;background:var(--box);border:1px solid var(--line);border-radius:8px}
+.slogan{text-align:center;margin:0 0 14px;color:#fff;font:italic 600 1.15rem/1.3 Georgia,"Times New Roman",serif;letter-spacing:.03em;text-shadow:0 1px 8px #000a}
+.slogan small{display:block;margin-top:2px;font:400 clamp(1.8rem,9.5vw,3rem)/1.1 "Permanent Marker",cursive;letter-spacing:.06em;padding-left:.06em;font-style:normal;color:var(--accent);text-shadow:0 2px 14px #000c,0 0 18px #ffd58a55}
+.slogan em{display:block;margin-top:2px;font:700 .85rem system-ui,sans-serif;font-style:normal;letter-spacing:.45em;padding-left:.45em;color:#fff;text-shadow:0 1px 8px #000a}
+.foot{display:block;width:100%;max-width:640px;margin:16px auto 0;padding-bottom:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="hero" role="img" aria-label="LCC Worship Team"></div>
+<main>
+<p class="slogan">Not for the stage, but for the Savior.<small>JESUS CHRIST<em>KING OF KINGS</em></small></p>
+<div id="home">
+<div class="row" id="tabs">
+<button data-t="lib" aria-pressed="true">Library</button>
+<button data-t="sat" aria-pressed="false">Saturday Prayer Works</button>
+<button data-t="sun" aria-pressed="false">Sunday Cell Celebration</button>
+</div>
+<h2 id="head"></h2>
+<input type="search" id="find" placeholder="Search songs" aria-label="Search songs">
+<div id="list"></div>
+<button id="pickbtn" class="go" hidden>Add songs from the library</button>
+<button id="done" class="go" hidden>Done</button>
+<button id="clear" hidden>Clear this list</button>
+<div id="addbox">
+<h2>Add new chords to the library</h2>
+<input type="text" id="title" placeholder="Song title" aria-label="Song title">
+<input type="file" id="file" accept="image/*" multiple aria-label="Up to 3 pictures from gallery">
+<input type="text" id="akey" placeholder="Key, like G or Em (needed for Transpose)" aria-label="Key">
+<textarea id="achart" rows="5" placeholder="Optional: paste the chart here, chords above the lyrics" aria-label="Chart"></textarea>
+<button id="add" class="go">Save song</button>
+<h2>Share songs</h2>
+<button id="exp">Export all songs (send to the group)</button>
+<button id="impb">Import songs from a file</button>
+<input type="file" id="imp" hidden>
+</div>
+<p id="msg" role="status">Loading...</p>
+</div>
+<div id="view" hidden>
+<button id="back">Back</button>
+<h2 id="name"></h2>
+<p id="dayline"></p>
+<div id="pics"></div>
+<button id="tr">Transpose key</button>
+<div id="trbox" hidden>
+<p id="trinfo" role="status"></p>
+<div class="grid" id="keys"></div>
+<pre id="chart"></pre>
+</div>
+<button id="rem" hidden></button>
+<button id="edit">Edit title or lists</button>
+<div id="editbox" hidden>
+<input type="text" id="etitle" aria-label="Song title">
+<div class="row" id="eday">
+<button data-d="sat" aria-pressed="false">Saturday Prayer Works</button>
+<button data-d="sun" aria-pressed="false">Sunday Cell Celebration</button>
+</div>
+<input type="text" id="ekey" placeholder="Key, like G or Em" aria-label="Key">
+<textarea id="echart" rows="8" placeholder="Chart: chords above the lyrics" aria-label="Chart"></textarea>
+<button id="esave" class="go">Save changes</button>
+</div>
+<button id="del">Delete song</button>
+</div>
+</main>
+<img class="foot" src="poster-foot.jpg" alt="Made to worship. Psalm 100:2-3">
+<script>
+const $=id=>document.getElementById(id);
+const DAY={sat:'Saturday Prayer Works',sun:'Sunday Cell Celebration'};
+let db=null,assets=null,songs=[],open=null,tab='lib',picking=false,editDays=[];
+const say=t=>{$('msg').textContent=t};
+const daysOf=s=>s.days||(s.day?[s.day]:[]);
+const imgsOf=s=>s.imgs||[s.img];
+function press(box,pred){for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',String(pred(b.dataset.t||b.dataset.d)))}
+const body=(s,o)=>{const r={t:s.t,imgs:imgsOf(s),days:daysOf(s),...o},c='chart' in o?o.chart:s.chart,k='key' in o?o.key:s.key;if(c){r.chart=c;r.key=k}else{delete r.chart;delete r.key}return r};
+const KEY=/^[A-G][#b]?m?$/;
+const setDays=(s,days)=>db.doc('songs/'+s.id).set(body(s,{days})).catch(()=>say('Not saved. Check your internet.'));
+function show(){
+ const q=$('find').value.trim().toLowerCase(),lineup=tab!=='lib',inList=s=>daysOf(s).includes(tab);
+ const base=!lineup||picking?songs:songs.filter(inList);
+ const found=base.filter(s=>s.t.toLowerCase().includes(q)).sort((a,b)=>a.t.localeCompare(b.t));
+ $('head').textContent=!lineup?'All songs ('+songs.length+')':picking?'Tap songs to add to '+DAY[tab]:DAY[tab]+' list ('+songs.filter(inList).length+')';
+ $('addbox').hidden=lineup;$('pickbtn').hidden=!lineup||picking;$('done').hidden=!picking;$('clear').hidden=!lineup||picking;
+ $('list').textContent='';
+ for(const s of found){
+  const b=document.createElement('button');
+  if(picking){
+   b.textContent=(inList(s)?'\u2713 ':'')+s.t;b.setAttribute('aria-pressed',String(inList(s)));
+   b.onclick=()=>setDays(s,inList(s)?daysOf(s).filter(d=>d!==tab):[...daysOf(s),tab]);
+  }else{b.textContent=s.t;b.onclick=()=>openSong(s)}
+  $('list').append(b);
+ }
+ if(!found.length)$('list').textContent=q?'No songs found.':lineup&&!picking?'Nothing here yet. Tap "Add songs from the library".':'No songs yet.';
+}
+function openSong(s){
+ open=s;$('name').textContent=s.t;
+ $('dayline').textContent=daysOf(s).map(d=>DAY[d]).join(', ')||'Not in Saturday Prayer Works or Sunday Cell Celebration list';
+ $('pics').replaceChildren(...imgsOf(s).map((id,n)=>{const i=document.createElement('img');idbGet('blobs',id).then(r=>{if(r)i.src=URL.createObjectURL(r.b)});i.alt='Chords page '+(n+1);return i}));
+ $('del').textContent='Delete song from library';$('trbox').hidden=true;$('tr').hidden=false;$('editbox').hidden=true;$('edit').hidden=false;
+ $('rem').hidden=tab==='lib';$('rem').textContent='Remove from '+DAY[tab]+' list';
+ $('home').hidden=true;$('view').hidden=false;scrollTo(0,0);
+}
+const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const idx=r=>{let i=SH.indexOf(r);return i<0?FL.indexOf(r):i};
+const CH=/^[A-G][#b]?(?:m|M|maj|min|dim|aug|sus|add)?[0-9]*(?:(?:sus|add|maj|m)?[0-9]+)*(?:\([^)]*\))?(?:\/[A-G][#b]?)?$/;
+const NEUTRAL=/^(?:[|\-\/:]+|x?\d+x?|\(?\d+x\)?)$/;
+const WRAP=/^([(\[{*]*)(.*?)([)\]}*,.:;]*)$/;
+const isChord=t=>{const m=WRAP.exec(t);return !!m&&CH.test(m[2])};
+const isNeutral=t=>{const m=WRAP.exec(t);return !m||m[2]===''||NEUTRAL.test(m[2])};
+function chordLine(l){
+ const t=l.trim().split(/[\s|\-\u2013\u2014]+/).filter(Boolean);
+ if(!t.length)return false;
+ const ch=t.filter(isChord).length,other=t.filter(x=>!isChord(x)&&!isNeutral(x)).length;
+ return ch>0&&ch/(ch+other)>=0.6;
+}
+let moved=0;
+function moveChord(c,n,flat){
+ moved++;
+ return c.split('/').map(x=>{const r=/^([A-G][#b]?)(.*)$/.exec(x);if(!r)return x;return (flat?FL:SH)[(idx(r[1])+n+120)%12]+r[2]}).join('/');
+}
+function moveToken(tok,n,flat){
+ const m=WRAP.exec(tok);
+ return m&&CH.test(m[2])?m[1]+moveChord(m[2],n,flat)+m[3]:tok;
+}
+function transposeText(text,n,flat){
+ moved=0;
+ return text.split('\n').map(line=>{
+  line=line.replace(/\[([A-G][^\]\s]*)\]/g,(all,c)=>CH.test(c)?'['+moveChord(c,n,flat)+']':all);
+  if(!chordLine(line))return line;
+  let out='',delta=0;
+  for(const part of line.split(/(\s+|[|\-\u2013\u2014]+)/)){
+   if(part==='')continue;
+   if(/^\s+$/.test(part)){let k=part.length;if(delta>0){const take=Math.min(delta,k-1);k-=take;delta-=take}else if(delta<0){k-=delta;delta=0}out+=' '.repeat(k)}
+   else{const nt=moveToken(part,n,flat);delta+=nt.length-part.length;out+=nt}
+  }
+  return out;
+ }).join('\n');
+}
+const FLATMAJ=['F','Bb','Eb','Ab','Db','Gb'],FLATMIN=['D','G','C','F','Bb','Eb'];
+let target='';
+function renderChart(){
+ const s=open,m=/^([A-G][#b]?)(m(?!aj))?/.exec(s.key||''),minor=!!(m&&m[2]);
+ if(!m){$('trinfo').textContent='Could not tell the original key. Check the picture.';$('chart').textContent=s.chart;return}
+ if(!target)target=m[1];
+ const n=(idx(target)-idx(m[1])+120)%12,flat=(minor?FLATMIN:FLATMAJ).includes(target);
+ $('keys').replaceChildren(...FL.map(r=>{const b=document.createElement('button'),lab=SH[idx(r)]===r||r==='Db'||r==='Eb'||r==='Ab'||r==='Bb'||r==='Gb'?r:r;b.textContent=r+(minor?'m':'');b.setAttribute('aria-pressed',String(idx(r)===idx(target)));b.onclick=()=>{target=r;renderChart()};return b}));
+ $('trinfo').textContent='Original key: '+s.key+'  \u2192  Now: '+target+(minor?'m':'')+'. Check it against the picture before using it.';
+ $('chart').textContent=transposeText(s.chart,n,flat);
+ if(n&&!moved)$('trinfo').textContent+=' No chords were found to change. Tap "Read the pictures again".';
+ $('trbox').hidden=false;$('tr').hidden=true;
+}
+function noChart(){$('trbox').hidden=false;$('keys').textContent='';$('chart').textContent='';$('trinfo').textContent='No chart text yet. Tap Edit, type the key, and paste the chart. Then Transpose works without internet.'}
+$('tr').onclick=()=>{target='';open.chart?renderChart():noChart()};
+const back=()=>{$('view').hidden=true;$('home').hidden=false;show()};
+$('back').onclick=back;
+$('find').oninput=show;
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;picking=false;press($('tabs'),x=>x===t);$('find').value='';show()};
+$('pickbtn').onclick=()=>{picking=true;show()};
+$('done').onclick=()=>{picking=false;show();scrollTo(0,0)};
+$('clear').onclick=async()=>{
+ if($('clear').textContent!=='Sure? Tap again to clear'){$('clear').textContent='Sure? Tap again to clear';return}
+ $('clear').textContent='Clear this list';
+ await Promise.all(songs.filter(s=>daysOf(s).includes(tab)).map(s=>setDays(s,daysOf(s).filter(d=>d!==tab))));
+};
+$('rem').onclick=async()=>{await setDays(open,daysOf(open).filter(d=>d!==tab));back()};
+$('eday').onclick=e=>{const d=e.target.dataset.d;if(!d)return;editDays=editDays.includes(d)?editDays.filter(x=>x!==d):[...editDays,d];press($('eday'),x=>editDays.includes(x))};
+$('edit').onclick=()=>{$('etitle').value=open.t;$('ekey').value=open.key||'';$('echart').value=open.chart||'';editDays=[...daysOf(open)];press($('eday'),x=>editDays.includes(x));$('editbox').hidden=false;$('edit').hidden=true};
+$('esave').onclick=async()=>{
+ const t=$('etitle').value.trim();
+ const chart=$('echart').value.trim(),key=$('ekey').value.trim();
+ if(!t)return;
+ if(chart&&!KEY.test(key)){$('esave').textContent='Type the key like G, Bb or Em';return}
+ try{
+  await db.doc('songs/'+open.id).set(body(open,{t,days:editDays,chart,key}));
+  open={...open,t,days:editDays,chart,key};delete open.day;if(!chart){delete open.chart;delete open.key}openSong(open);
+ }catch(e){$('esave').textContent='Not saved. Try again.'}
+};
+async function shrink(f){
+ const img=await createImageBitmap(f),k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');
+ c.width=img.width*k;c.height=img.height*k;
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+ return new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+}
+$('add').onclick=async()=>{
+ const t=$('title').value.trim(),files=[...$('file').files],chart=$('achart').value.trim(),key=$('akey').value.trim();
+ if(!t||(!files.length&&!chart))return say('Enter a title and choose a picture or paste a chart.');
+ if(chart&&!KEY.test(key))return say('Type the key like G, Bb or Em so Transpose works.');
+ if(files.length>3)return say('Choose up to 3 pictures only.');
+ $('add').disabled=true;say('Saving...');
+ try{
+  const imgs=[];
+  for(const f of files)imgs.push((await assets.upload(await shrink(f))).id);
+  await db.collection('songs').doc(Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({t,imgs,days:[],...(chart?{chart,key}:{})});
+  $('title').value=$('file').value=$('akey').value=$('achart').value='';say('Saved to the library: '+t);
+ }catch(e){say('Not saved. Try again, or use a screenshot of the picture.')}
+ $('add').disabled=false;
+};
+$('del').onclick=async()=>{
+ if($('del').textContent!=='Are you sure?'){$('del').textContent='Are you sure?';return}
+ try{await db.doc('songs/'+open.id).delete();back()}catch(e){$('del').textContent='Could not delete';return}
+ if(assets)for(const id of imgsOf(open))assets.delete(id).catch(()=>{});
+};
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('lcc-chords',1);r.onupgradeneeded=()=>{r.result.createObjectStore('songs',{keyPath:'id'});r.result.createObjectStore('blobs',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=async(st,mode,fn)=>{const d=await dbp;return new Promise((res,rej)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const idbAll=st=>tx(st,'readonly',o=>o.getAll()),idbGet=(st,id)=>tx(st,'readonly',o=>o.get(id)),idbPut=(st,v)=>tx(st,'readwrite',o=>o.put(v)),idbDel=(st,id)=>tx(st,'readwrite',o=>o.delete(id));
+let cb=null;
+async function notify(){if(cb){const all=await idbAll('songs');cb({docs:all.map(({id,...r})=>({id,data:()=>r}))})}}
+const put=async(id,d)=>{await idbPut('songs',{id,...d});notify()};
+db={collection:()=>({onSnapshot:f=>{cb=f;notify()},doc:id=>({set:d=>put(id,d)})}),doc:p=>{const id=p.split('/')[1];return{set:d=>put(id,d),delete:async()=>{await idbDel('songs',id);notify()}}}};
+assets={upload:async b=>{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);await idbPut('blobs',{id,b});return{id}},delete:id=>idbDel('blobs',id)};
+const dataUrl=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+$('exp').onclick=async()=>{
+ try{
+  const all=await idbAll('songs'),blobs={};
+  for(const s of all)for(const id of imgsOf(s)){const r=await idbGet('blobs',id);if(r)blobs[id]=await dataUrl(r.b)}
+  const file=new File([JSON.stringify({v:1,songs:all,blobs})],'lcc-worship-songs.txt',{type:'text/plain'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'LCC worship songs'});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();say('Saved the file to your downloads.');
+ }catch(e){say('Could not export.')}
+};
+$('impb').onclick=()=>$('imp').click();
+$('imp').onchange=async()=>{
+ try{
+  const j=JSON.parse(await $('imp').files[0].text());
+  for(const id in j.blobs)await idbPut('blobs',{id,b:await (await fetch(j.blobs[id])).blob()});
+  for(const s of j.songs)await idbPut('songs',s);
+  notify();say('Imported '+j.songs.length+' songs.');
+ }catch(e){say('That file could not be imported.')}
+ $('imp').value='';
+};
+say('');db.collection('songs').onSnapshot(q=>{songs=q.docs.map(d=>({id:d.id,...d.data()}));show()});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+show();
+</script>
+</body>
+</html>
