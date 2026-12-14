@@ -12,7 +12,9 @@
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,sans-serif}
-.hero{width:100%;max-width:640px;margin:0 auto;aspect-ratio:720/633;background:url(poster-top.jpg) center/cover;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);padding-top:env(safe-area-inset-top,0px)}
+.brand{position:sticky;top:0;z-index:5;text-align:center;padding:calc(9px + env(safe-area-inset-top,0px)) 8px 9px;background:#1a1229f2;border-bottom:1px solid var(--line);color:#fff;font:400 1.2rem/1.2 "Permanent Marker",cursive;letter-spacing:.16em;text-shadow:0 1px 6px #000a}
+.brand b{color:var(--accent);font-weight:400}
+.hero{width:100%;max-width:640px;margin:0 auto;aspect-ratio:720/633;background:url(poster-top.jpg) center/cover;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
 main{max-width:34rem;margin:-6vw auto 0;padding:0 16px 16px}
 h2{font-size:1.1rem;margin:24px 0 4px}
 input,button{font:inherit;width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid var(--line);background:var(--box);color:var(--fg)}
@@ -24,15 +26,48 @@ button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:
 #pics img{max-width:100%;display:block;margin-top:8px}
 textarea{font:14px/1.35 ui-monospace,Menlo,Consolas,monospace;width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid var(--line);background:var(--box);color:var(--fg);white-space:pre}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.grid button{margin:0;padding:8px 0}
-#chart{margin:8px 0 0;padding:10px;overflow-x:auto;white-space:pre;font:14px/1.35 ui-monospace,Menlo,Consolas,monospace;background:var(--box);border:1px solid var(--line);border-radius:8px}
+#chart{margin:8px 0 0;padding:14px;overflow-x:auto;white-space:pre;font:var(--fz,15px)/1.5 ui-monospace,Menlo,Consolas,monospace;background:#fffaf0;color:#1b1b1b;border:2px solid #c9b88f;border-radius:8px}
+#chart .ch{font-weight:800;color:#0a3a9c}
+.grid button{font-size:1.15rem;padding:12px 0}
 .slogan{text-align:center;margin:0 0 14px;color:#fff;font:italic 600 1.15rem/1.3 Georgia,"Times New Roman",serif;letter-spacing:.03em;text-shadow:0 1px 8px #000a}
 .slogan small{display:block;margin-top:2px;font:400 clamp(1.8rem,9.5vw,3rem)/1.1 "Permanent Marker",cursive;letter-spacing:.06em;padding-left:.06em;font-style:normal;color:var(--accent);text-shadow:0 2px 14px #000c,0 0 18px #ffd58a55}
 .slogan em{display:block;margin-top:2px;font:700 .85rem system-ui,sans-serif;font-style:normal;letter-spacing:.45em;padding-left:.45em;color:#fff;text-shadow:0 1px 8px #000a}
 .foot{display:block;width:100%;max-width:640px;margin:16px auto 0;padding-bottom:16px}
 [hidden]{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{text-shadow:0 2px 14px #000c,0 0 12px #ffd58a55}50%{text-shadow:0 2px 14px #000c,0 0 26px #ffd58a,0 0 50px #ffb34777}}
+@keyframes spread{from{opacity:0;letter-spacing:.9em}to{opacity:1;letter-spacing:.45em}}
+@keyframes float{0%,100%{transform:translateY(0);filter:brightness(1)}50%{transform:translateY(-5px);filter:brightness(1.22)}}
+.slogan{animation:rise 1s ease both}
+.slogan small{animation:rise 1.2s ease .3s both,glow 3s ease-in-out 1.5s infinite}
+.slogan em{animation:spread 1.8s ease .9s both}
+.foot{animation:rise 1.2s ease both,float 4.5s ease-in-out 1.2s infinite}
+@media (prefers-reduced-motion:reduce){.slogan,.slogan small,.slogan em,.foot{animation:none}}
+@property --a1{syntax:"<angle>";inherits:false;initial-value:165deg}
+@property --a2{syntax:"<angle>";inherits:false;initial-value:170deg}
+@property --a3{syntax:"<angle>";inherits:false;initial-value:190deg}
+@property --a4{syntax:"<angle>";inherits:false;initial-value:195deg}
+@keyframes s1{from{--a1:150deg}to{--a1:178deg}}
+@keyframes s2{from{--a2:160deg}to{--a2:185deg}}
+@keyframes s3{from{--a3:175deg}to{--a3:200deg}}
+@keyframes s4{from{--a4:182deg}to{--a4:210deg}}
+@keyframes beamglow{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:1}}
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+background:conic-gradient(from var(--a1) at 6% 8%,transparent 0,#fff0c0b0 9deg,transparent 18deg),conic-gradient(from var(--a2) at 26% 8%,transparent 0,#fff0c0b0 9deg,transparent 18deg),conic-gradient(from var(--a3) at 74% 8%,transparent 0,#fff0c0b0 9deg,transparent 18deg),conic-gradient(from var(--a4) at 94% 8%,transparent 0,#fff0c0b0 9deg,transparent 18deg);
+animation:s1 5s ease-in-out infinite alternate,s2 6.5s ease-in-out infinite alternate,s3 5.5s ease-in-out infinite alternate,s4 7s ease-in-out infinite alternate,beamglow 4s ease-in-out infinite}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+background:radial-gradient(circle at 18% 22%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 42% 14%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 63% 26%,#fff 0 2px,transparent 4px),radial-gradient(circle at 84% 18%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 10% 52%,#ffe7a8 0 2px,transparent 4px),radial-gradient(circle at 52% 40%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 90% 58%,#ffe7a8 0 2px,transparent 4px),radial-gradient(circle at 30% 64%,#fff 0 1.5px,transparent 3px);
+animation:twinkle 2.6s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.hero::before,.hero::after{animation:none}}
+.done{margin-left:10px;padding:1px 8px;border-radius:10px;background:var(--accent);color:var(--on);font-size:.8rem;font-weight:700;white-space:nowrap}
+#list button{margin-top:4px;padding:5px 10px;font-size:.92rem;line-height:1.25;border-radius:7px}
+#pics:not(:empty)::before{content:"Pictures from gallery";display:block;margin-top:16px;opacity:.8;font-size:.9rem}
 </style>
 </head>
 <body>
+<header class="brand"><b>LCC</b> WORSHIP TEAM</header>
 <div class="hero" role="img" aria-label="LCC Worship Team"></div>
 <main>
 <p class="slogan">Not for the stage, but for the Savior.<small>JESUS CHRIST<em>KING OF KINGS</em></small></p>
@@ -66,13 +101,15 @@ textarea{font:14px/1.35 ui-monospace,Menlo,Consolas,monospace;width:100%;padding
 <button id="back">Back</button>
 <h2 id="name"></h2>
 <p id="dayline"></p>
-<div id="pics"></div>
 <button id="tr">Transpose key</button>
 <div id="trbox" hidden>
 <p id="trinfo" role="status"></p>
+<div class="row" id="spell"><button data-a="auto">Auto</button><button data-a="sharp">Sharps #</button><button data-a="flat">Flats b</button></div>
 <div class="grid" id="keys"></div>
+<div class="row"><button id="fsm" aria-label="Smaller letters">A−</button><button id="ffit">Fit screen</button><button id="fbg" aria-label="Bigger letters">A+</button></div>
 <pre id="chart"></pre>
 </div>
+<div id="pics"></div>
 <button id="rem" hidden></button>
 <button id="edit">Edit title or lists</button>
 <div id="editbox" hidden>
@@ -97,9 +134,10 @@ const say=t=>{$('msg').textContent=t};
 const daysOf=s=>s.days||(s.day?[s.day]:[]);
 const imgsOf=s=>s.imgs||[s.img];
 function press(box,pred){for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',String(pred(b.dataset.t||b.dataset.d)))}
-const body=(s,o)=>{const r={t:s.t,imgs:imgsOf(s),days:daysOf(s),...o},c='chart' in o?o.chart:s.chart,k='key' in o?o.key:s.key;if(c){r.chart=c;r.key=k}else{delete r.chart;delete r.key}return r};
+const body=(s,o)=>{const r={t:s.t,imgs:imgsOf(s),days:daysOf(s),...o},c='chart' in o?o.chart:s.chart,k='key' in o?o.key:s.key;if(c){r.chart=c;r.key=k}else{delete r.chart;delete r.key}const pk='pk' in o?o.pk:s.pk;if(pk&&c)r.pk=pk;return r};
 const KEY=/^[A-G][#b]?m?$/;
 const setDays=(s,days)=>db.doc('songs/'+s.id).set(body(s,{days})).catch(()=>say('Not saved. Check your internet.'));
+function mark(b,s){if(s.pk&&s.chart)b.textContent='\uD83C\uDFB8 '+b.textContent+' \uD83C\uDFB8'}
 function show(){
  const q=$('find').value.trim().toLowerCase(),lineup=tab!=='lib',inList=s=>daysOf(s).includes(tab);
  const base=!lineup||picking?songs:songs.filter(inList);
@@ -110,9 +148,9 @@ function show(){
  for(const s of found){
   const b=document.createElement('button');
   if(picking){
-   b.textContent=(inList(s)?'\u2713 ':'')+s.t;b.setAttribute('aria-pressed',String(inList(s)));
+   b.textContent=(inList(s)?'\u2713 ':'')+s.t;mark(b,s);b.setAttribute('aria-pressed',String(inList(s)));
    b.onclick=()=>setDays(s,inList(s)?daysOf(s).filter(d=>d!==tab):[...daysOf(s),tab]);
-  }else{b.textContent=s.t;b.onclick=()=>openSong(s)}
+  }else{b.textContent=s.t;mark(b,s);b.onclick=()=>openSong(s)}
   $('list').append(b);
  }
  if(!found.length)$('list').textContent=q?'No songs found.':lineup&&!picking?'Nothing here yet. Tap "Add songs from the library".':'No songs yet.';
@@ -124,6 +162,7 @@ function openSong(s){
  $('del').textContent='Delete song from library';$('trbox').hidden=true;$('tr').hidden=false;$('editbox').hidden=true;$('edit').hidden=false;
  $('rem').hidden=tab==='lib';$('rem').textContent='Remove from '+DAY[tab]+' list';
  $('home').hidden=true;$('view').hidden=false;scrollTo(0,0);
+ if(s.chart){target=s.pk||'';renderChart()}
 }
 const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 const idx=r=>{let i=SH.indexOf(r);return i<0?FL.indexOf(r):i};
@@ -132,45 +171,61 @@ const NEUTRAL=/^(?:[|\-\/:]+|x?\d+x?|\(?\d+x\)?)$/;
 const WRAP=/^([(\[{*]*)(.*?)([)\]}*,.:;]*)$/;
 const isChord=t=>{const m=WRAP.exec(t);return !!m&&CH.test(m[2])};
 const isNeutral=t=>{const m=WRAP.exec(t);return !m||m[2]===''||NEUTRAL.test(m[2])};
-function chordLine(l){
+const norm=t=>t.replace(/^[a-g]/,x=>x.toUpperCase()).replace(/\/[a-g]/,x=>x.toUpperCase());
+function chordKind(l){
  const t=l.trim().split(/[\s|\-\u2013\u2014]+/).filter(Boolean);
- if(!t.length)return false;
+ if(!t.length)return 0;
  const ch=t.filter(isChord).length,other=t.filter(x=>!isChord(x)&&!isNeutral(x)).length;
- return ch>0&&ch/(ch+other)>=0.6;
+ if(ch>0&&ch/(ch+other)>=0.6)return 1;
+ const low=x=>{const m=WRAP.exec(x);return !!m&&x.length<=6&&CH.test(norm(m[2]))};
+ return ch>0&&t.every(low)?2:0;
 }
+const chordLine=l=>chordKind(l)>0;
 let moved=0;
 function moveChord(c,n,flat){
  moved++;
  return c.split('/').map(x=>{const r=/^([A-G][#b]?)(.*)$/.exec(x);if(!r)return x;return (flat?FL:SH)[(idx(r[1])+n+120)%12]+r[2]}).join('/');
 }
-function moveToken(tok,n,flat){
+function moveToken(tok,n,flat,relax){
  const m=WRAP.exec(tok);
- return m&&CH.test(m[2])?m[1]+moveChord(m[2],n,flat)+m[3]:tok;
+ if(!m)return tok;
+ const c=CH.test(m[2])?m[2]:relax&&CH.test(norm(m[2]))?norm(m[2]):null;
+ return c?m[1]+moveChord(c,n,flat)+m[3]:tok;
 }
 function transposeText(text,n,flat){
  moved=0;
  return text.split('\n').map(line=>{
   line=line.replace(/\[([A-G][^\]\s]*)\]/g,(all,c)=>CH.test(c)?'['+moveChord(c,n,flat)+']':all);
-  if(!chordLine(line))return line;
+  const kind=chordKind(line);
+  if(!kind)return line;
   let out='',delta=0;
   for(const part of line.split(/(\s+|[|\-\u2013\u2014]+)/)){
    if(part==='')continue;
    if(/^\s+$/.test(part)){let k=part.length;if(delta>0){const take=Math.min(delta,k-1);k-=take;delta-=take}else if(delta<0){k-=delta;delta=0}out+=' '.repeat(k)}
-   else{const nt=moveToken(part,n,flat);delta+=nt.length-part.length;out+=nt}
+   else{const nt=moveToken(part,n,flat,kind===2);delta+=nt.length-part.length;out+=nt}
   }
   return out;
  }).join('\n');
 }
+let fz=0;
+const applyFz=()=>$('chart').style.setProperty('--fz',fz+'px');
+function fit(){fz=18;applyFz();while(fz>9&&$('chart').scrollWidth>$('chart').clientWidth){fz--;applyFz()}}
+const setFz=d=>{fz=Math.max(9,Math.min(30,fz+d));applyFz()};
+$('spell').onclick=e=>{const a=e.target.dataset.a;if(a){acc=a;renderChart()}};
+$('fsm').onclick=()=>setFz(-1);$('fbg').onclick=()=>setFz(1);$('ffit').onclick=fit;
 const FLATMAJ=['F','Bb','Eb','Ab','Db','Gb'],FLATMIN=['D','G','C','F','Bb','Eb'];
-let target='';
+let target='',acc='auto';
 function renderChart(){
  const s=open,m=/^([A-G][#b]?)(m(?!aj))?/.exec(s.key||''),minor=!!(m&&m[2]);
  if(!m){$('trinfo').textContent='Could not tell the original key. Check the picture.';$('chart').textContent=s.chart;return}
  if(!target)target=m[1];
- const n=(idx(target)-idx(m[1])+120)%12,flat=(minor?FLATMIN:FLATMAJ).includes(target);
- $('keys').replaceChildren(...FL.map(r=>{const b=document.createElement('button'),lab=SH[idx(r)]===r||r==='Db'||r==='Eb'||r==='Ab'||r==='Bb'||r==='Gb'?r:r;b.textContent=r+(minor?'m':'');b.setAttribute('aria-pressed',String(idx(r)===idx(target)));b.onclick=()=>{target=r;renderChart()};return b}));
- $('trinfo').textContent='Original key: '+s.key+'  \u2192  Now: '+target+(minor?'m':'')+'. Check it against the picture before using it.';
- $('chart').textContent=transposeText(s.chart,n,flat);
+ const ti=idx(target),n=(ti-idx(m[1])+120)%12,flat=acc==='flat'?true:acc==='sharp'?false:(minor?FLATMIN:FLATMAJ).includes(FL[ti]);
+ for(const x of $('spell').children)x.setAttribute('aria-pressed',String(x.dataset.a===acc));
+ $('keys').replaceChildren(...SH.map((sh,i)=>{const b=document.createElement('button'),both=sh!==FL[i],nm=acc==='sharp'?sh:acc==='flat'?FL[i]:both?sh+'/'+FL[i]:sh;b.textContent=nm+(minor?'m':'');b.setAttribute('aria-pressed',String(i===ti));b.onclick=()=>{target=FL[i];open.pk=target;db.doc('songs/'+open.id).set(body(open,{pk:target})).catch(()=>{});renderChart()};return b}));
+ $('trinfo').textContent='Original key: '+s.key+'  \u2192  Now: '+(flat?FL:SH)[ti]+(minor?'m':'')+'. Check it against the picture before using it.';
+ const lines=(n?transposeText(s.chart,n,flat):s.chart).split('\n');
+ $('chart').replaceChildren(...lines.map(l=>{const d=document.createElement('div');d.textContent=l||' ';if(chordLine(l))d.className='ch';return d}));
+ $('trbox').hidden=false;fit();
  if(n&&!moved)$('trinfo').textContent+=' No chords were found to change. Tap "Read the pictures again".';
  $('trbox').hidden=false;$('tr').hidden=true;
 }
