@@ -64,6 +64,8 @@ animation:twinkle 2.6s ease-in-out infinite alternate}
 .done{margin-left:10px;padding:1px 8px;border-radius:10px;background:var(--accent);color:var(--on);font-size:.8rem;font-weight:700;white-space:nowrap}
 #list button{margin-top:4px;padding:5px 10px;font-size:.92rem;line-height:1.25;border-radius:7px}
 #pics:not(:empty)::before{content:"Pictures from gallery";display:block;margin-top:16px;opacity:.8;font-size:.9rem}
+#nav span{flex:1;text-align:center;align-self:center;font-weight:700}
+#nav button:disabled{opacity:.35}
 </style>
 </head>
 <body>
@@ -99,6 +101,7 @@ animation:twinkle 2.6s ease-in-out infinite alternate}
 </div>
 <div id="view" hidden>
 <button id="back">Back</button>
+<div class="row" id="nav" hidden><button id="prev">&#9664; Prev</button><span id="pos"></span><button id="next">Next &#9654;</button></div>
 <h2 id="name"></h2>
 <p id="dayline"></p>
 <button id="tr">Transpose key</button>
@@ -134,14 +137,23 @@ const say=t=>{$('msg').textContent=t};
 const daysOf=s=>s.days||(s.day?[s.day]:[]);
 const imgsOf=s=>s.imgs||[s.img];
 function press(box,pred){for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',String(pred(b.dataset.t||b.dataset.d)))}
-const body=(s,o)=>{const r={t:s.t,imgs:imgsOf(s),days:daysOf(s),...o},c='chart' in o?o.chart:s.chart,k='key' in o?o.key:s.key;if(c){r.chart=c;r.key=k}else{delete r.chart;delete r.key}const pk='pk' in o?o.pk:s.pk;if(pk&&c)r.pk=pk;return r};
+const body=(s,o)=>{const r={t:s.t,imgs:imgsOf(s),days:daysOf(s),...o},c='chart' in o?o.chart:s.chart,k='key' in o?o.key:s.key;if(c){r.chart=c;r.key=k}else{delete r.chart;delete r.key}const pk='pk' in o?o.pk:s.pk;if(pk&&c)r.pk=pk;const od=o.ord||s.ord;if(od)r.ord=od;return r};
 const KEY=/^[A-G][#b]?m?$/;
-const setDays=(s,days)=>db.doc('songs/'+s.id).set(body(s,{days})).catch(()=>say('Not saved. Check your internet.'));
+const setDays=(s,days,x={})=>db.doc('songs/'+s.id).set(body(s,{days,...x})).catch(()=>say('Not saved. Check your internet.'));
 function mark(b,s){if(s.pk&&s.chart)b.textContent='\uD83C\uDFB8 '+b.textContent+' \uD83C\uDFB8'}
+const ordOf=s=>(s.ord&&s.ord[tab])||0;
+let navList=null,navIdx=-1;
+const lineupList=()=>songs.filter(s=>daysOf(s).includes(tab)).sort((a,b)=>(ordOf(a)-ordOf(b))||a.t.localeCompare(b.t));
+function setNav(s){
+ if(tab!=='lib'&&!picking){navList=lineupList();navIdx=navList.findIndex(x=>x.id===s.id)}else{navList=null;navIdx=-1}
+ const on=!!navList&&navIdx>=0;$('nav').hidden=!on;
+ if(on){$('pos').textContent=(navIdx+1)+' of '+navList.length;$('prev').disabled=navIdx===0;$('next').disabled=navIdx===navList.length-1}
+}
+function go(d){if(!navList||navIdx<0)return;const i=navIdx+d;if(i>=0&&i<navList.length)openSong(navList[i])}
 function show(){
  const q=$('find').value.trim().toLowerCase(),lineup=tab!=='lib',inList=s=>daysOf(s).includes(tab);
  const base=!lineup||picking?songs:songs.filter(inList);
- const found=base.filter(s=>s.t.toLowerCase().includes(q)).sort((a,b)=>a.t.localeCompare(b.t));
+ const found=base.filter(s=>s.t.toLowerCase().includes(q)).sort((a,b)=>lineup&&!picking?((ordOf(a)-ordOf(b))||a.t.localeCompare(b.t)):a.t.localeCompare(b.t));
  $('head').textContent=!lineup?'All songs ('+songs.length+')':picking?'Tap songs to add to '+DAY[tab]:DAY[tab]+' list ('+songs.filter(inList).length+')';
  $('addbox').hidden=lineup;$('pickbtn').hidden=!lineup||picking;$('done').hidden=!picking;$('clear').hidden=!lineup||picking;
  $('list').textContent='';
@@ -149,14 +161,14 @@ function show(){
   const b=document.createElement('button');
   if(picking){
    b.textContent=(inList(s)?'\u2713 ':'')+s.t;mark(b,s);b.setAttribute('aria-pressed',String(inList(s)));
-   b.onclick=()=>setDays(s,inList(s)?daysOf(s).filter(d=>d!==tab):[...daysOf(s),tab]);
+   b.onclick=()=>inList(s)?setDays(s,daysOf(s).filter(d=>d!==tab)):setDays(s,[...daysOf(s),tab],{ord:{...(s.ord||{}),[tab]:Date.now()}});
   }else{b.textContent=s.t;mark(b,s);b.onclick=()=>openSong(s)}
   $('list').append(b);
  }
  if(!found.length)$('list').textContent=q?'No songs found.':lineup&&!picking?'Nothing here yet. Tap "Add songs from the library".':'No songs yet.';
 }
 function openSong(s){
- open=s;$('name').textContent=s.t;
+ open=s;setNav(s);$('name').textContent=s.t;
  $('dayline').textContent=daysOf(s).map(d=>DAY[d]).join(', ')||'Not in Saturday Prayer Works or Sunday Cell Celebration list';
  $('pics').replaceChildren(...imgsOf(s).map((id,n)=>{const i=document.createElement('img');idbGet('blobs',id).then(r=>{if(r)i.src=URL.createObjectURL(r.b)});i.alt='Chords page '+(n+1);return i}));
  $('del').textContent='Delete song from library';$('trbox').hidden=true;$('tr').hidden=false;$('editbox').hidden=true;$('edit').hidden=false;
@@ -231,6 +243,10 @@ function renderChart(){
 }
 function noChart(){$('trbox').hidden=false;$('keys').textContent='';$('chart').textContent='';$('trinfo').textContent='No chart text yet. Tap Edit, type the key, and paste the chart. Then Transpose works without internet.'}
 $('tr').onclick=()=>{target='';open.chart?renderChart():noChart()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+let sx=0,sy=0,sw=false;
+$('view').addEventListener('touchstart',e=>{const t=e.touches[0],c=$('chart');sx=t.clientX;sy=t.clientY;sw=!!navList&&!e.target.closest('input,textarea,#editbox')&&!(c.contains(e.target)&&c.scrollWidth>c.clientWidth)},{passive:true});
+$('view').addEventListener('touchend',e=>{if(!sw)return;sw=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)go(dx<0?1:-1)},{passive:true});
 const back=()=>{$('view').hidden=true;$('home').hidden=false;show()};
 $('back').onclick=back;
 $('find').oninput=show;
