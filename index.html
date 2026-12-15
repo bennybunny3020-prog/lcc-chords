@@ -66,6 +66,7 @@ animation:twinkle 2.6s ease-in-out infinite alternate}
 #pics:not(:empty)::before{content:"Pictures from gallery";display:block;margin-top:16px;opacity:.8;font-size:.9rem}
 #nav span{flex:1;text-align:center;align-self:center;font-weight:700}
 #nav button:disabled{opacity:.35}
+#chart.lyr{white-space:pre-wrap;font-family:system-ui,sans-serif;line-height:1.7;overflow-x:visible}
 </style>
 </head>
 <body>
@@ -96,6 +97,9 @@ animation:twinkle 2.6s ease-in-out infinite alternate}
 <button id="exp">Export all songs (send to the group)</button>
 <button id="impb">Import songs from a file</button>
 <input type="file" id="imp" hidden>
+<h2>App</h2>
+<button id="upd">Update the app (your songs stay)</button>
+<p id="ver" style="opacity:.7;font-size:.85rem">Version: v3</p>
 </div>
 <p id="msg" role="status">Loading...</p>
 </div>
@@ -107,6 +111,7 @@ animation:twinkle 2.6s ease-in-out infinite alternate}
 <button id="tr">Transpose key</button>
 <div id="trbox" hidden>
 <p id="trinfo" role="status"></p>
+<div class="row" id="vmode"><button data-v="chords">With chords</button><button data-v="lyrics">Lyrics only</button></div>
 <div class="row" id="spell"><button data-a="auto">Auto</button><button data-a="sharp">Sharps #</button><button data-a="flat">Flats b</button></div>
 <div class="grid" id="keys"></div>
 <div class="row"><button id="fsm" aria-label="Smaller letters">A−</button><button id="ffit">Fit screen</button><button id="fbg" aria-label="Bigger letters">A+</button></div>
@@ -140,7 +145,7 @@ function press(box,pred){for(const b of box.querySelectorAll('button'))b.setAttr
 const body=(s,o)=>{const r={t:s.t,imgs:imgsOf(s),days:daysOf(s),...o},c='chart' in o?o.chart:s.chart,k='key' in o?o.key:s.key;if(c){r.chart=c;r.key=k}else{delete r.chart;delete r.key}const pk='pk' in o?o.pk:s.pk;if(pk&&c)r.pk=pk;const od=o.ord||s.ord;if(od)r.ord=od;return r};
 const KEY=/^[A-G][#b]?m?$/;
 const setDays=(s,days,x={})=>db.doc('songs/'+s.id).set(body(s,{days,...x})).catch(()=>say('Not saved. Check your internet.'));
-function mark(b,s){if(s.pk&&s.chart)b.textContent='\uD83C\uDFB8 '+b.textContent+' \uD83C\uDFB8'}
+function mark(b,s){if(s.pk&&s.chart)b.textContent='\u266B '+b.textContent+' \u266B'}
 const ordOf=s=>(s.ord&&s.ord[tab])||0;
 let navList=null,navIdx=-1;
 const lineupList=()=>songs.filter(s=>daysOf(s).includes(tab)).sort((a,b)=>(ordOf(a)-ordOf(b))||a.t.localeCompare(b.t));
@@ -219,9 +224,20 @@ function transposeText(text,n,flat){
   return out;
  }).join('\n');
 }
+let vmode='chords';try{vmode=localStorage.getItem('vmode')==='lyrics'?'lyrics':'chords'}catch(e){}
+function lyricsOnly(t){
+ const out=[];
+ for(const raw of t.split('\n')){
+  let l=raw.replace(/\[([A-G][^\]\s]*)\]/g,(a,c)=>CH.test(c)?'':a);
+  if(chordKind(l)){const m=/^\s*([^:]{1,30}):/.exec(l);if(m&&!isChord(m[1].trim())){out.push(m[1].trim());}continue}
+  out.push(l.replace(/\s+$/,''));
+ }
+ return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+$('vmode').onclick=e=>{const v=e.target.dataset.v;if(!v)return;vmode=v;try{localStorage.setItem('vmode',v)}catch(_){}renderChart()};
 let fz=0;
 const applyFz=()=>$('chart').style.setProperty('--fz',fz+'px');
-function fit(){fz=18;applyFz();while(fz>9&&$('chart').scrollWidth>$('chart').clientWidth){fz--;applyFz()}}
+function fit(){fz=18;applyFz();if(vmode==='lyrics')return;while(fz>9&&$('chart').scrollWidth>$('chart').clientWidth){fz--;applyFz()}}
 const setFz=d=>{fz=Math.max(9,Math.min(30,fz+d));applyFz()};
 $('spell').onclick=e=>{const a=e.target.dataset.a;if(a){acc=a;renderChart()}};
 $('fsm').onclick=()=>setFz(-1);$('fbg').onclick=()=>setFz(1);$('ffit').onclick=fit;
@@ -234,9 +250,12 @@ function renderChart(){
  const ti=idx(target),n=(ti-idx(m[1])+120)%12,flat=acc==='flat'?true:acc==='sharp'?false:(minor?FLATMIN:FLATMAJ).includes(FL[ti]);
  for(const x of $('spell').children)x.setAttribute('aria-pressed',String(x.dataset.a===acc));
  $('keys').replaceChildren(...SH.map((sh,i)=>{const b=document.createElement('button'),both=sh!==FL[i],nm=acc==='sharp'?sh:acc==='flat'?FL[i]:both?sh+'/'+FL[i]:sh;b.textContent=nm+(minor?'m':'');b.setAttribute('aria-pressed',String(i===ti));b.onclick=()=>{target=FL[i];open.pk=target;db.doc('songs/'+open.id).set(body(open,{pk:target})).catch(()=>{});renderChart()};return b}));
- $('trinfo').textContent='Original key: '+s.key+'  \u2192  Now: '+(flat?FL:SH)[ti]+(minor?'m':'')+'. Check it against the picture before using it.';
- const lines=(n?transposeText(s.chart,n,flat):s.chart).split('\n');
- $('chart').replaceChildren(...lines.map(l=>{const d=document.createElement('div');d.textContent=l||' ';if(chordLine(l))d.className='ch';return d}));
+ $('trinfo').textContent='Original key: '+s.key+'  \u2192  Now: '+(flat?FL:SH)[ti]+(minor?'m':'')+(vmode==='lyrics'?'':'. Check it against the picture before using it.');
+ const txt=n?transposeText(s.chart,n,flat):s.chart,ly=vmode==='lyrics';
+ for(const x of $('vmode').children)x.setAttribute('aria-pressed',String(x.dataset.v===vmode));
+ $('spell').hidden=ly;$('keys').hidden=ly;$('chart').classList.toggle('lyr',ly);
+ if(ly)$('chart').textContent=lyricsOnly(txt);
+ else $('chart').replaceChildren(...txt.split('\n').map(l=>{const d=document.createElement('div');d.textContent=l||' ';if(chordLine(l))d.className='ch';return d}));
  $('trbox').hidden=false;fit();
  if(n&&!moved)$('trinfo').textContent+=' No chords were found to change. Tap "Read the pictures again".';
  $('trbox').hidden=false;$('tr').hidden=true;
@@ -323,6 +342,11 @@ $('imp').onchange=async()=>{
   notify();say('Imported '+j.songs.length+' songs.');
  }catch(e){say('That file could not be imported.')}
  $('imp').value='';
+};
+$('upd').onclick=async()=>{
+ say('Ina-update... maghintay.');
+ try{for(const k of await caches.keys())await caches.delete(k);for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch(e){}
+ location.reload();
 };
 say('');db.collection('songs').onSnapshot(q=>{songs=q.docs.map(d=>({id:d.id,...d.data()}));show()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
