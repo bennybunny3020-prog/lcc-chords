@@ -1,2 +1,1 @@
-# lcc-chords
-Worship song
+{"updated":"2026-12-27T11:53:34.319Z","sat":[{"id":"mxoq297n8r37","t":"Wala Kang katulad","k":"E"},{"id":"my4g2e6l4stq","t":"For all you've done","k":"E"}],"sun":[{"id":"mxn7bgm74vtw","t":"Be with you","k":"Ab"},{"id":"mxo21ph0fmkb","t":"Through it all","k":"G"},{"id":"mxn78250jovi","t":"Labis na galak","k":"Bb"},{"id":"mxn584xz401l","t":"Malayang Malaya","k":"D"}]}
